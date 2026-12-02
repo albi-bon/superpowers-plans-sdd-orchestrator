@@ -54,6 +54,18 @@ other phase on the machine. Run them sparingly.
   run that looks flaky is a finding for your report, not a reason to retry.
 - Batch: finish an edit, then run the related tests once, rather than after
   every small change.
+- Do not walk a widely-imported module's dependents. `vitest related`,
+  `jest --findRelatedTests` and their kin are cheap on a leaf file, but on a
+  module much of the package imports (formatters, date helpers, shared
+  schemas, a common service or store) they run most of the package's suite:
+  in a parallel run on a loaded machine that has cost 30 to 60 minutes per
+  run, and most of a phase's time. For such a file run the tests by name
+  instead: the test files you changed, plus the tests beside each changed
+  source file (its own directory's test folder). Put a time limit on every
+  test command (`timeout 600` or the runner's own), and never repeat a walk
+  that hit it.
+- A test that fails only on its timeout while the machine is loaded is run
+  once more, alone. Passing alone, it is not a failure; report it.
 - Judge every run by the runner's exit code, not by its printed summary.
 
 ## What not to test

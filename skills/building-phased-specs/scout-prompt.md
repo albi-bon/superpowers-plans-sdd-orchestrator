@@ -50,7 +50,12 @@ Subagent (general-purpose; portable envelope — see platform-guide.md):
        only the tests related to given files (for example
        `vitest related <files> --run`, `jest --findRelatedTests <files>`, or the
        test files themselves for `pytest`), and the cheapest typecheck for one
-       package — never a production build when a typecheck exists. `Full
+       package — never a production build when a typecheck exists. When the
+       phase changes modules much of a package imports (formatters, date
+       helpers, shared schemas, common services), write `Checks:` as running
+       the changed test files and the tests beside each changed file by name,
+       under a time limit, not a related-files walk: such a walk runs most of
+       the suite (testing-policy.md, Running checks). `Full
        suites:` is every command that runs a whole suite — the root test
        command, a whole package's test script, integration and end-to-end
        suites — and production builds. When the repository's instructions
