@@ -104,6 +104,9 @@ Subagent (general-purpose; portable envelope — see platform-guide.md):
       branch BASE, or any other phase's worktree or branch. Other phases are
       being built beside this one right now.
     - Do NOT switch branches, create branches, merge, rebase, or push.
+    - Keep shell and file-read output bounded: narrow searches first (e.g. file
+      lists or counts, capped with `head`), and read targeted line ranges
+      rather than dumping large files whole.
 
     ## The brief
 

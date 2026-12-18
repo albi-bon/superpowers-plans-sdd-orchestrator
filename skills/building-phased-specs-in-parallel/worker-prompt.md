@@ -95,6 +95,10 @@ Subagent (general-purpose; portable envelope — see platform-guide.md):
       options and edge cases the finding does not name go in your report as
       suggestions, not into the code.
     - Do not tick checkboxes in the brief. The phase lead owns the brief.
+    - Keep shell and file-read output bounded: narrow searches first (e.g. file
+      lists or counts, capped with `head`), read targeted line ranges rather
+      than dumping large files whole, and on failing checks inspect only the
+      failing block rather than full passing logs.
 
     ## Return contract
 

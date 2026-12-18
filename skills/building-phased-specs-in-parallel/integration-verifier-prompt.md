@@ -175,6 +175,10 @@ Subagent (general-purpose; portable envelope — see platform-guide.md):
       requested local scope. If a gate needs unavailable credentials,
       approval, or external mutations, report FAIL with that limitation;
       never claim a skipped gate passed.
+    - Keep shell and file-read output bounded: use compact runner output where
+      available, narrow searches with `head`/file-lists, read targeted line
+      ranges, and on failing gates capture only the failing block and error
+      tail rather than full passing logs.
 
     ## Return contract
 

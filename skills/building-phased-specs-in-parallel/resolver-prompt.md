@@ -101,6 +101,10 @@ Subagent (general-purpose; portable envelope — see platform-guide.md):
     - The merge already in progress is the only merge you make. Do NOT switch
       branches, create branches, rebase, reset, or push.
     - Do not weaken, skip or delete a test or check to make the merge build.
+    - Keep shell and file-read output bounded: narrow searches first (e.g. file
+      lists or counts, capped with `head`), read targeted conflict/line ranges
+      rather than dumping large files whole, and on failing checks inspect only
+      the failing block rather than full passing logs.
 
     ## Return contract
 

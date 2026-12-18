@@ -79,6 +79,9 @@ Subagent (general-purpose; portable envelope — see platform-guide.md):
     - Work only inside WORKTREE. Do NOT touch the main checkout, the base
       branch BASE, or any other phase's worktree or branch. Other phases are
       being built beside this one right now.
+    - Keep shell and file-read output bounded: inspect diff stats and targeted
+      hunks or line ranges rather than dumping huge diffs or whole files when
+      only specific sections matter.
 
     ## Return contract
 

@@ -67,6 +67,9 @@ other phase on the machine. Run them sparingly.
 - A test that fails only on its timeout while the machine is loaded is run
   once more, alone. Passing alone, it is not a failure; report it.
 - Judge every run by the runner's exit code, not by its printed summary.
+- Keep check output compact: use quiet/compact runner flags where available, and
+  when a run fails inspect only the failing block or error tail rather than
+  dumping full passing logs into context.
 
 ## What not to test
 

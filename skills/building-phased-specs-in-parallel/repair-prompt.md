@@ -82,6 +82,10 @@ Subagent (general-purpose; portable envelope — see platform-guide.md):
       neighbouring code is not.
     - Return STILL_BROKEN only when you could not make the failing checks
       pass, or for a case the decision policy's BLOCKED list names.
+    - Keep shell and file-read output bounded: narrow searches first (e.g. file
+      lists or counts, capped with `head`), read targeted line ranges rather
+      than dumping large files whole, and on failing checks inspect only the
+      failing block rather than full passing logs.
 
     ## Return contract
 

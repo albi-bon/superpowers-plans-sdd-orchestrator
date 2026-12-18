@@ -180,6 +180,15 @@ mapping: a controller running on the top model still dispatches scouts and
 leads on `opus`. Do not use read-only agent types (Explore, Plan) for any
 role: the scout writes the brief, and verifiers write evidence.
 
+When lean custom subagents without external MCP tools are exposed in the Agent
+tool's `subagent_type` list — `phase-worker` for leaf roles (scout, overlap
+judge, worker, reviewer, repair, rescue, resolver, integration verifier, graph
+agent) and `phase-lead` for the phase lead — prefer them over `general-purpose`
+so subagents do not inherit browser, artifact or external MCP tool schemas.
+Keep `general-purpose` for the QA pass (which needs browser or simulator
+interaction tools), and fall back to `general-purpose` whenever those custom
+agent types are unavailable.
+
 Dispatch agents in the background so several phases run at once; Claude Code
 notifies the controller as each finishes. Do not pass the Agent tool's own
 worktree isolation option: this skill creates and names its worktrees itself
