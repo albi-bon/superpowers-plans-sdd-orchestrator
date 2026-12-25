@@ -109,8 +109,11 @@ has '`phase-push "$DESIGN_DOC" "$BASE" N`' 'a finished phase branch is pushed as
 has 'pushes base' 'base is pushed after every landing'
 has 'Never force-push' 'never force-pushes'
 has 'final check' 'runs a final check before the pull request'
+has 'Running the QA pass before the
+   final check' 'runs the QA pass before the final check so full suites are not duplicated'
+has 'QA verification already ran `MODE` `final`' 'skips the final check when QA fixes landed after MODE final verification'
 has 'says full
-   suites `all`' 'skips the final check when the last batch ran every full suite'
+     suites `all`' 'skips the final check when the last batch ran every full suite'
 has 'abandoned — base moved' 'a batch base moved under is abandoned and rebuilt'
 has 'Take the dispatch values' 'ladder dispatch values are read before the started line'
 has 'pull request is a draft' 'a failed final check still hands off a draft pull request'

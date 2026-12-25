@@ -1,7 +1,7 @@
 # QA Planner Dispatch Template
 
 The first agent of the optional QA pass. Dispatched once, after every requested
-phase has landed and the final check is done, when the owner asked for QA. It
+phase has landed and before the final check, when the owner asked for QA. It
 works out how a real user reaches what the run built, proves the product
 starts, and writes the flows the walkers will go through. Nothing in the pass
 looks at anything this agent did not list, which is why it runs on the top

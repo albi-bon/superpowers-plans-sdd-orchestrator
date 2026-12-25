@@ -455,18 +455,28 @@ A preflight refusal or a bad graph stops the run before anything starts.
 
 On `done`:
 
-1. **Final check.** Skip it when the ledger already has a `run: final check`
-   outcome after the last `batch … landed` line (a resumed finish), when no
-   batch landed, or when the last landed batch's `phase-state` row says full
-   suites `all`: that batch already ran every slow suite on exactly the base
-   tip. Append `run: final check skipped — <reason>` in the last two cases. Otherwise run
-   `phase-batch "$DESIGN_DOC" "$BASE" final` (prints `final <sha>`), append
-   `run: final check dispatched`, and dispatch the integration verifier with
-   `MODE` `final`, `BATCH_NUMBER` and `BATCH_BRANCH` `final`, `BATCH_PHASES`
-   and `PHASE_NUMBERS` `none`, and the final evidence path. Append `run: final check PASS <sha>` or
-   `run: final check FAIL — <reason>`.
-2. **QA pass.** Follow § The QA pass until `phase-qa next` prints `done`. With
-   `QA_SCOPE` `none` that is its first answer.
+1. **QA pass.** Follow § The QA pass until `phase-qa next` prints `done`. With
+   `QA_SCOPE` `none` that is its first answer. Running the QA pass before the
+   final check avoids running the slow full suites twice when QA fixes land on
+   base: QA verification already runs `MODE` `final` on those fixes.
+2. **Final check.** Skip it when:
+   - the ledger already has a `run: final check` outcome after the last
+     `batch … landed` and `qa: landed` lines (a resumed finish),
+   - no batch landed,
+   - `qa: landed (<sha>)` is the last landing on base (after the last
+     `batch … landed` line) — QA verification already ran `MODE` `final` (every
+     full suite) on that exact base tip, or
+   - no QA fix landed and the last landed batch's `phase-state` row says full
+     suites `all`: that batch already ran every slow suite on exactly the base
+     tip.
+   Append `run: final check skipped — <reason>` in the last three cases (for
+   example `run: final check skipped — QA verification ran every full suite on
+   <sha>`). Otherwise run `phase-batch "$DESIGN_DOC" "$BASE" final` (prints
+   `final <sha>`), append `run: final check dispatched`, and dispatch the
+   integration verifier with `MODE` `final`, `BATCH_NUMBER` and `BATCH_BRANCH`
+   `final`, `BATCH_PHASES` and `PHASE_NUMBERS` `none`, and the final evidence
+   path. Append `run: final check PASS <sha>` or `run: final check FAIL —
+   <reason>`.
 3. **Report.** Write the report (§ The report) to `RUN_DIR/report.md` and to
    the ledger.
 4. **Pull request**, when a batch landed:
@@ -522,7 +532,7 @@ It reads only the ledger and prints one action:
 
 `phase-qa next` decides by itself whether the pass may run: it prints `done`
 at once when `QA_SCOPE` is `none`, and `skip …` when a requested phase did not
-land or the final check failed.
+land (or when an earlier final check failed on a resumed run).
 
 **Before every QA dispatch**, append its line: `qa: planner dispatched`,
 `qa flow <F>: walker dispatched`, `qa: triage dispatched`,
@@ -632,7 +642,6 @@ phase 4: repair — started (attempt 1/2)
 phase 4: repair dispatched
 phase 4: executed — repaired, HEAD 6e7f8a9
 …
-run: final check skipped — batch 5 ran every full suite
 qa: opened — phase-qa@…-design at 7a8b9c0
 qa: planner dispatched
 qa: flows defined — 7 found, selected 1,2,3,4,5, not walkable 4, parallel yes
@@ -652,6 +661,7 @@ qa flow 2: recheck dispatched
 qa flow 2: rechecked — G1 confirmed, G3 still broken, 1 new
 …
 qa: done — 1 confirmed, 1 still broken, 1 not fixed, 1 new, 1 spec
+run: final check skipped — QA verification ran every full suite on 5e6f7a8
 run: PR https://github.com/acme/app/pull/42
 ```
 
@@ -862,8 +872,10 @@ State these to your human partner when they matter.
     that drives the product, it cannot use its flows and
     reports them as not walked.
 14. **The QA pass is slow and it costs**: a planner, a walker per flow, a
-    triage agent, a fixer per group of findings, one more run of the full
-    suites when anything was fixed, and a re-check walker per fixed flow.
+    triage agent, a fixer per group of findings, a run of the full suites on
+    the QA branch when anything was fixed (which replaces the final check once
+    those fixes land; the final check still runs on base if QA fixes fail the
+    gates and do not land), and a re-check walker per fixed flow.
 15. **QA fixes that fail the gates are not landed and not retried.** They
     stay on the QA branch, pushed, for the owner.
 16. **A resumed run that reuses an open pull request does not update its
@@ -883,7 +895,7 @@ State these to your human partner when they matter.
 | "Only one phase is queued; wait for another so the batch is worth it" | The verifier never waits idle. A lone queued phase goes alone; phases that finish meanwhile form the next batch. |
 | "The batch failed on phase 4; land the other phases, they were in a verified run" | That run failed. The tree without phase 4 was never verified. The scheduler rebuilds the rest, and they land only on their own PASS. |
 | "The pin is unclear; phase 5 looks likeliest" | A wrong pin repairs the wrong phase and lands the broken one. Unpinned splits the batch: one verification per phase, every verdict exact. |
-| "The final check is slow and every batch passed" | Unless the last batch ran every full suite, base's tip has never had them all. The pull request waits for the final check, and is a draft if it fails. |
+| "The final check is slow and every batch passed" | Unless QA verification landed on base or the last batch ran every full suite, base's tip has never had them all. The pull request waits for the final check, and is a draft if it fails. |
 | "The push failed; force it" | Never force-push. The failure is recorded and the next push retries; the report shows what reached origin. |
 | "The lead handed back, re-dispatch it now" | Its worker may still be running. Wait for the worker's report; two agents must never work one task. |
 | "Phase 4 failed but phase 6 doesn't depend on it — start it" | Draining means nothing new starts. The graph can be wrong; nothing builds beside an unresolved failure. |

@@ -4,10 +4,10 @@ The one verification a batch of phases gets. Dispatched after `phase-batch` has
 merged every queued phase onto a batch branch off the base tip, resolver
 included. It runs the gates and the acceptance check on the batch tip, which is
 exactly the tree that lands, and when something fails it pins the failure on
-the phase that caused it. Dispatched once more at the end of the run, in
-`final` mode, to run the full suites on the base tip before the pull request.
-When the optional QA pass fixed anything, the same `final` mode runs the gates
-on the QA branch before those fixes land.
+the phase that caused it. When the optional QA pass fixed anything, it runs in
+`final` mode on the QA branch so those fixes pass every full suite before they
+land (replacing the separate final check once landed); otherwise it runs once
+at the end of the run, in `final` mode, on the base tip before the pull request.
 
 Verifying a batch once, rather than each phase after its own merge, saves the
 slow suites whenever several phases finish while a verification is running.
